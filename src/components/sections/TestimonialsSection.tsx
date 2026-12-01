@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { IconQuote } from "@tabler/icons-react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -140,16 +141,17 @@ export default function TestimonialsSection() {
                             key={index}
                             className={`${item.bg} ${item.color} border-brutal rounded-[22px] p-8 ${item.shadow} flex flex-col w-[85vw] sm:w-100 shrink-0`}
                         >
-                            <i
-                                className={`ti ti-quote text-[40px] ${item.accent}`}
-                            />
+                            <IconQuote size={40} stroke={2} className={item.accent} aria-hidden="true" />
                             <p className="text-base sm:text-lg leading-normal mt-4 mb-6 flex-1">
                                 {item.quote}
                             </p>
                             <div className="flex items-center gap-3.5">
                                 <div
-                                    className={`w-12 h-12 rounded-full ${item.avatarBg} shrink-0`}
-                                />
+                                    aria-hidden="true"
+                                    className={`grid place-items-center w-12 h-12 rounded-full ${item.avatarBg} shrink-0 font-bold text-[15px] ${item.avatarBg === "bg-dark" ? "text-lime" : "text-white"}`}
+                                >
+                                    {item.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                                </div>
                                 <div>
                                     <p className="font-bold text-[15px] m-0">
                                         {item.name}

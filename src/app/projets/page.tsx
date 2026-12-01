@@ -46,13 +46,12 @@ export default async function ProjetsPage() {
                         </svg>
 
                         <div className="max-w-310 mx-auto">
-                            <h1 className="font-display text-[clamp(3rem,10vw,6.5rem)] uppercase leading-[0.9] m-0">
+                            <h1 data-reveal-title className="font-display text-[clamp(3rem,10vw,6.5rem)] uppercase leading-[0.9] m-0">
                                 Tous mes projets
                             </h1>
                             <p className="text-muted text-sm sm:text-base mt-6 max-w-lg">
-                                Plateformes, SaaS, outils et sites vitrines, livrés
-                                pour des clients et mes propres initiatives, au Bénin et
-                                en Afrique.
+                                Plateformes web, apps mobiles, SaaS et sites vitrines,
+                                livrés pour des clients et pour mes propres produits.
                             </p>
                         </div>
                     </section>

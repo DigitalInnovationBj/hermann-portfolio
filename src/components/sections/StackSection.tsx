@@ -185,10 +185,10 @@ const categories: Category[] = [
     {
         id: "ia",
         label: "IA & Auto",
-        dotClass: "bg-violet-400",
-        pillClass: "bg-violet-400/10 border-violet-400/20 text-violet-300",
-        iconClass: "text-violet-300",
-        tabActiveClass: "bg-violet-400 text-white border-violet-400",
+        dotClass: "bg-purple",
+        pillClass: "bg-purple/25 border-purple/60 text-white",
+        iconClass: "text-lime",
+        tabActiveClass: "bg-purple text-white border-purple",
         skills: [
             { icon: IconBrain, label: "OpenAI GPT-4o" },
             { icon: IconBrain, label: "Google Gemini" },

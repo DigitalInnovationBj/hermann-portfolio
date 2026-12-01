@@ -151,13 +151,13 @@ export default function TimelineSection() {
         <section
             ref={sectionTimelineRef}
             id="parcours"
-            className="relative overflow-hidden bg-zinc-950 text-white h-screen w-full"
+            className="relative overflow-hidden bg-dark text-white h-screen w-full"
         >
             {/* Header fixe */}
             <div className="absolute top-0 left-0 right-0 z-10 px-4 sm:px-8 lg:px-14 pt-10">
                 <p
                     ref={labelRef}
-                    className="font-mono text-xs tracking-[0.14em] uppercase text-lime-400 m-0"
+                    className="font-mono text-xs tracking-[0.14em] uppercase text-lime m-0"
                 >
                     03 - 年表
                 </p>
@@ -189,13 +189,13 @@ export default function TimelineSection() {
 
                             {/* Contenu textuel */}
                             <div className="w-full">
-                                <span className="font-mono text-xs tracking-[0.18em] uppercase text-lime-400/70 block mb-4">
+                                <span className="font-mono text-xs tracking-[0.18em] uppercase text-lime/70 block mb-4">
                                     {m.year}
                                 </span>
 
                                 <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
                                     <h3
-                                        className="font-display font-bold uppercase leading-[0.9] m-0 text-white"
+                                        className="font-display uppercase leading-[0.9] m-0 text-white"
                                         style={{
                                             fontSize:
                                                 "clamp(1.6rem,4.5vw,3rem)",
@@ -203,7 +203,7 @@ export default function TimelineSection() {
                                     >
                                         {m.title}
                                     </h3>
-                                    <span className="font-mono text-xs tracking-wide uppercase bg-lime-400 text-zinc-950 px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap self-start mt-1">
+                                    <span className="font-mono text-xs tracking-wide uppercase bg-lime text-dark px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap self-start mt-1">
                                         {m.role}
                                     </span>
                                 </div>

@@ -130,12 +130,12 @@ export default function ServicesSection() {
                     </h2>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
                     {services.map(
                         ({ icon: ServiceIcon, title, desc, iconBg }) => (
                             <div
                                 key={title}
-                                data-reveal className="bg-white border-brutal rounded-[22px] p-8 shadow-brutal"
+                                data-reveal className="bg-white border-brutal rounded-[22px] p-7 shadow-brutal flex flex-col"
                             >
                                 <div
                                     className={`flex items-center justify-center w-15.5 h-15.5 ${iconBg} rounded-2xl mb-5`}
@@ -145,7 +145,7 @@ export default function ServicesSection() {
                                         className="text-white"
                                     />
                                 </div>
-                                <h3 className="font-display text-[26px] sm:text-[30px] uppercase mt-0 mb-2.5">
+                                <h3 className="font-display text-[26px] sm:text-[28px] xl:text-[24px] leading-[0.95] uppercase mt-0 mb-2.5">
                                     {title}
                                 </h3>
                                 <p className="text-sm sm:text-base leading-[1.55] text-muted m-0">

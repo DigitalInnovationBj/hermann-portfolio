@@ -151,13 +151,13 @@ export default function ProcessSection() {
                                         className="text-white"
                                     />
                                 </div>
-                                <span className="font-display text-[32px] text-zinc-300 font-black leading-none">
+                                <span className="font-display text-[32px] text-muted-light leading-none">
                                     {num}
                                 </span>
                             </div>
 
                             {/* Contenu textuel */}
-                            <h3 className="font-display text-[24px] uppercase mt-0 mb-2.5 font-bold leading-tight">
+                            <h3 className="font-display text-[24px] uppercase mt-0 mb-2.5 leading-tight">
                                 {title}
                             </h3>
                             <p className="text-sm sm:text-base leading-[1.55] text-muted m-0 flex-1">

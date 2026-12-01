@@ -29,6 +29,7 @@ export function ProjectCard({
     return (
         <Wrapper
             {...linkProps}
+            data-reveal
             className={`block no-underline text-dark bg-white border-brutal rounded-[22px] overflow-hidden shadow-brutal ${className}`}
         >
             <div className={`relative w-full h-50 sm:h-65 ${proj.photoBg}`}>
@@ -70,9 +71,9 @@ function StackCard({ proj, index, total }: { proj: Project; index: number; total
     return (
         <article
             data-stack-card
-            className="relative grid grid-cols-1 md:grid-cols-[1.15fr_1fr] md:h-[min(560px,calc(100svh-150px))] bg-white text-dark border-brutal rounded-[26px] overflow-hidden shadow-brutal"
+            className="relative grid grid-rows-[42%_1fr] md:grid-rows-1 md:grid-cols-[1.15fr_1fr] h-[min(640px,calc(100svh-120px))] md:h-[min(560px,calc(100svh-150px))] bg-white text-dark border-brutal rounded-[26px] overflow-hidden shadow-brutal"
         >
-            <div className={`relative h-56 sm:h-72 md:h-full ${proj.photoBg}`}>
+            <div className={`relative h-full min-h-0 ${proj.photoBg}`}>
                 <Image
                     src={proj.image}
                     alt={proj.title}
@@ -81,14 +82,14 @@ function StackCard({ proj, index, total }: { proj: Project; index: number; total
                     className="object-cover object-top"
                 />
             </div>
-            <div className="flex flex-col min-h-0 p-6 sm:p-8 lg:p-10">
+            <div className="flex flex-col min-h-0 overflow-hidden p-5 sm:p-8 lg:p-10">
                 <span className="font-mono text-2xs tracking-[0.14em] text-muted">
                     {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
                 </span>
-                <h3 className="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] uppercase leading-[0.9] mt-3 mb-0">
+                <h3 className="font-display text-[clamp(2rem,4.5vw,3.5rem)] uppercase leading-[0.9] mt-2 sm:mt-3 mb-0">
                     {proj.title}
                 </h3>
-                <p className="text-base leading-normal text-muted mt-4 mb-6 md:line-clamp-4 lg:line-clamp-5">
+                <p className="text-[15px] sm:text-base leading-normal text-muted mt-3 sm:mt-4 mb-4 sm:mb-6 line-clamp-3 md:line-clamp-4 lg:line-clamp-5">
                     {proj.desc}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -106,7 +107,7 @@ function StackCard({ proj, index, total }: { proj: Project; index: number; total
                         href={proj.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-auto pt-8 self-start inline-flex items-center gap-2 font-bold text-dark no-underline group"
+                        className="mt-auto pt-4 sm:pt-8 self-start inline-flex items-center gap-2 font-bold text-dark no-underline group"
                     >
                         <span className="border-b-2 border-dark pb-0.5">Voir le projet</span>
                         <IconArrowUpRight size={20} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -123,41 +124,27 @@ export default function ProjectsSection({ projects: allProjects }: { projects: P
     const listRef = useRef<HTMLDivElement>(null);
     const labelRef = useRef<HTMLParagraphElement>(null);
 
-    // Cartes empilées : chacune s'épingle un peu sous la précédente, qui recule quand la suivante arrive.
+    // Cartes empilées : chaque enveloppe est en position sticky (CSS, sans JS ni épinglage),
+    // et GSAP fait seulement reculer la carte du dessous quand la suivante arrive.
     useGSAP(
         () => {
             const mm = gsap.matchMedia();
-            // Empilement sur tablette et desktop seulement : sur mobile, les cartes sont trop hautes pour tenir à l'écran.
-            mm.add("(min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)", () => {
-                // On épingle l'enveloppe et on réduit la carte : deux éléments distincts, pour que l'épinglage et le scale ne se marchent pas dessus.
+            mm.add("(prefers-reduced-motion: no-preference)", () => {
                 const items = gsap.utils.toArray<HTMLElement>("[data-stack-item]", listRef.current);
-                const cards = items.map((item) => item.querySelector<HTMLElement>("[data-stack-card]")!);
-                if (items.length < 2) return;
-                const offset = (i: number) => 96 + i * 16;
-                const last = items[items.length - 1];
-
                 items.forEach((item, i) => {
-                    if (i === items.length - 1) return;
-                    const card = cards[i];
-                    ScrollTrigger.create({
-                        trigger: item,
-                        start: () => `top top+=${offset(i)}`,
-                        endTrigger: last,
-                        end: () => `top top+=${offset(cards.length - 1)}`,
-                        pin: true,
-                        pinSpacing: false,
-                        invalidateOnRefresh: true,
-                    });
+                    const next = items[i + 1];
+                    const card = item.querySelector<HTMLElement>("[data-stack-card]");
+                    if (!next || !card) return;
                     gsap.to(card, {
-                        scale: 0.94,
+                        scale: 0.92,
+                        opacity: 0.55,
                         transformOrigin: "50% 0%",
                         ease: "none",
                         scrollTrigger: {
-                            trigger: items[i + 1],
+                            trigger: next,
                             start: "top bottom",
-                            end: () => `top top+=${offset(i + 1)}`,
+                            end: "top 30%",
                             scrub: true,
-                            invalidateOnRefresh: true,
                         },
                     });
                 });
@@ -222,9 +209,14 @@ export default function ProjectsSection({ projects: allProjects }: { projects: P
                     </a>
                 </div>
 
-                <div ref={listRef} className="flex flex-col gap-8 lg:gap-12">
+                <div ref={listRef} className="flex flex-col gap-6 pb-10">
                     {projects.map((proj, i) => (
-                        <div key={proj.id} data-stack-item>
+                        <div
+                            key={proj.id}
+                            data-stack-item
+                            className="sticky"
+                            style={{ top: `calc(84px + ${i * 12}px)` }}
+                        >
                             <StackCard proj={proj} index={i} total={projects.length} />
                         </div>
                     ))}

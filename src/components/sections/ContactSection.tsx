@@ -4,8 +4,7 @@ import { useRef, useState } from "react";
 import {
     IconMail,
     IconBrandGithub,
-    IconBrandLinkedin,
-    IconBrandX,
+    IconBrandWhatsapp,
 } from "@tabler/icons-react";
 import type { TablerIcon } from "@tabler/icons-react";
 import gsap from "gsap";
@@ -30,20 +29,14 @@ const socials: {
     {
         icon: IconBrandGithub,
         label: "GitHub",
-        href: "https://github.com",
-        handle: "GitHub",
+        href: "https://github.com/HermannRichy",
+        handle: "HermannRichy",
     },
     {
-        icon: IconBrandLinkedin,
-        label: "LinkedIn",
-        href: "https://linkedin.com",
-        handle: "LinkedIn",
-    },
-    {
-        icon: IconBrandX,
-        label: "X",
-        href: "https://x.com",
-        handle: "Twitter / X",
+        icon: IconBrandWhatsapp,
+        label: "WhatsApp",
+        href: "https://wa.me/2290153109525",
+        handle: "+229 01 53 10 95 25",
     },
 ];
 
