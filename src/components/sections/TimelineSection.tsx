@@ -71,6 +71,10 @@ const milestones: Milestone[] = [
     },
 ];
 
+/** Hauteur d'un emplacement de point et nombre d'emplacements visibles dans l'indicateur. */
+const DOT_SLOT = 30;
+const DOTS_VISIBLE = 5;
+
 export default function TimelineSection() {
     const sectionTimelineRef = useRef<HTMLElement>(null);
     const labelRef = useRef<HTMLParagraphElement>(null);
@@ -221,21 +225,34 @@ export default function TimelineSection() {
                 ))}
             </div>
 
-            {/* Barre de navigation (Dots) - pilotée par activeIndex */}
-            <div className="absolute right-2 lg:right-14 top-1/2 -translate-y-1/2 flex flex-col gap-2.5 z-10">
-                {milestones.map((_, i) => (
-                    <div
-                        key={i}
-                        className="w-2 rounded-full transition-all duration-300"
-                        style={{
-                            height: activeIndex === i ? "20px" : "8px",
-                            backgroundColor:
-                                activeIndex === i
-                                    ? "#CDF22B"
-                                    : "rgba(255,255,255,0.25)",
-                        }}
-                    />
-                ))}
+            {/* Indicateur : seul le point actif est net et centré, les voisins s'estompent puis disparaissent */}
+            <div
+                aria-hidden="true"
+                className="absolute right-3 lg:right-14 top-1/2 -translate-y-1/2 z-10 w-6 overflow-hidden"
+                style={{ height: DOT_SLOT * DOTS_VISIBLE }}
+            >
+                <div
+                    className="flex flex-col items-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                    style={{ transform: `translateY(${(Math.floor(DOTS_VISIBLE / 2) - activeIndex) * DOT_SLOT}px)` }}
+                >
+                    {milestones.map((_, i) => {
+                        const d = Math.abs(i - activeIndex);
+                        return (
+                            <div key={i} className="flex items-center justify-center" style={{ height: DOT_SLOT }}>
+                                <span
+                                    className="block w-2 rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                                    style={{
+                                        height: d === 0 ? 22 : 8,
+                                        backgroundColor: d === 0 ? "#CDF22B" : "#FFFFFF",
+                                        opacity: d === 0 ? 1 : d === 1 ? 0.45 : d === 2 ? 0.18 : 0,
+                                        filter: d === 0 ? "none" : `blur(${d === 1 ? 0.6 : 1.6}px)`,
+                                        transform: `scale(${d === 0 ? 1 : d === 1 ? 0.85 : 0.65})`,
+                                    }}
+                                />
+                            </div>
+                        );
+                    })}
+                </div>
             </div>
         </section>
     );
