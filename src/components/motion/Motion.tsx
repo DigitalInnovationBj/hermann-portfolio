@@ -73,7 +73,7 @@ function MotionInit() {
                     start: "top 90%",
                     once: true,
                     onEnter: (batch) =>
-                        gsap.to(batch, { opacity: 1, y: 0, scale: 1, duration: 1, ease: "expo.out", stagger: 0.08, overwrite: true }),
+                        gsap.to(batch, { opacity: 1, y: 0, scale: 1, duration: 1, ease: "expo.out", stagger: 0.08, overwrite: "auto" }),
                 });
 
                 // Arrivée sur /#section depuis une autre page

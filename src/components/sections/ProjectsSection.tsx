@@ -70,25 +70,25 @@ function StackCard({ proj, index, total }: { proj: Project; index: number; total
     return (
         <article
             data-stack-card
-            className="relative grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] bg-white text-dark border-brutal rounded-[26px] overflow-hidden shadow-brutal will-change-transform"
+            className="relative grid grid-cols-1 md:grid-cols-[1.15fr_1fr] md:h-[min(560px,calc(100svh-150px))] bg-white text-dark border-brutal rounded-[26px] overflow-hidden shadow-brutal"
         >
-            <div className={`relative h-56 sm:h-80 lg:h-auto lg:min-h-115 ${proj.photoBg}`}>
+            <div className={`relative h-56 sm:h-72 md:h-full ${proj.photoBg}`}>
                 <Image
                     src={proj.image}
                     alt={proj.title}
                     fill
-                    sizes="(max-width: 1024px) 92vw, 640px"
+                    sizes="(max-width: 768px) 92vw, 640px"
                     className="object-cover object-top"
                 />
             </div>
-            <div className="flex flex-col p-6 sm:p-9 lg:p-11">
+            <div className="flex flex-col min-h-0 p-6 sm:p-8 lg:p-10">
                 <span className="font-mono text-2xs tracking-[0.14em] text-muted">
                     {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
                 </span>
-                <h3 className="font-display text-[clamp(2.25rem,5vw,3.75rem)] uppercase leading-[0.9] mt-3 mb-0">
+                <h3 className="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] uppercase leading-[0.9] mt-3 mb-0">
                     {proj.title}
                 </h3>
-                <p className="text-base sm:text-lg leading-normal text-muted mt-4 mb-6">
+                <p className="text-base leading-normal text-muted mt-4 mb-6 md:line-clamp-4 lg:line-clamp-5">
                     {proj.desc}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -127,16 +127,20 @@ export default function ProjectsSection({ projects: allProjects }: { projects: P
     useGSAP(
         () => {
             const mm = gsap.matchMedia();
-            mm.add("(prefers-reduced-motion: no-preference)", () => {
-                const cards = gsap.utils.toArray<HTMLElement>("[data-stack-card]", listRef.current);
-                if (cards.length < 2) return;
-                const offset = (i: number) => (window.innerWidth < 640 ? 76 + i * 10 : 96 + i * 16);
-                const last = cards[cards.length - 1];
+            // Empilement sur tablette et desktop seulement : sur mobile, les cartes sont trop hautes pour tenir à l'écran.
+            mm.add("(min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)", () => {
+                // On épingle l'enveloppe et on réduit la carte : deux éléments distincts, pour que l'épinglage et le scale ne se marchent pas dessus.
+                const items = gsap.utils.toArray<HTMLElement>("[data-stack-item]", listRef.current);
+                const cards = items.map((item) => item.querySelector<HTMLElement>("[data-stack-card]")!);
+                if (items.length < 2) return;
+                const offset = (i: number) => 96 + i * 16;
+                const last = items[items.length - 1];
 
-                cards.forEach((card, i) => {
-                    if (i === cards.length - 1) return;
+                items.forEach((item, i) => {
+                    if (i === items.length - 1) return;
+                    const card = cards[i];
                     ScrollTrigger.create({
-                        trigger: card,
+                        trigger: item,
                         start: () => `top top+=${offset(i)}`,
                         endTrigger: last,
                         end: () => `top top+=${offset(cards.length - 1)}`,
@@ -149,7 +153,7 @@ export default function ProjectsSection({ projects: allProjects }: { projects: P
                         transformOrigin: "50% 0%",
                         ease: "none",
                         scrollTrigger: {
-                            trigger: cards[i + 1],
+                            trigger: items[i + 1],
                             start: "top bottom",
                             end: () => `top top+=${offset(i + 1)}`,
                             scrub: true,
@@ -220,7 +224,9 @@ export default function ProjectsSection({ projects: allProjects }: { projects: P
 
                 <div ref={listRef} className="flex flex-col gap-8 lg:gap-12">
                     {projects.map((proj, i) => (
-                        <StackCard key={proj.id} proj={proj} index={i} total={projects.length} />
+                        <div key={proj.id} data-stack-item>
+                            <StackCard proj={proj} index={i} total={projects.length} />
+                        </div>
                     ))}
                 </div>
             </div>
