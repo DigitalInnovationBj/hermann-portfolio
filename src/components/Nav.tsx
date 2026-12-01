@@ -40,6 +40,7 @@ export default function Nav() {
     const [open, setOpen] = useState(false);
     const [sheet, setSheet] = useState(false);
     const [up, setUp] = useState(false);
+    const upRef = useRef(false);
 
     useGSAP(() => {
         const mm = gsap.matchMedia();
@@ -50,7 +51,13 @@ export default function Nav() {
         ScrollTrigger.create({
             start: 0,
             end: "max",
-            onUpdate: (self) => setUp(self.scroll() > window.innerHeight * 0.9 && self.direction === -1),
+            onUpdate: (self) => {
+                const next = self.scroll() > window.innerHeight * 0.9 && self.direction === -1;
+                if (next !== upRef.current) {
+                    upRef.current = next;
+                    setUp(next);
+                }
+            },
         });
 
         return () => mm.revert();

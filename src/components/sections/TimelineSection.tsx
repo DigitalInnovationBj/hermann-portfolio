@@ -75,6 +75,7 @@ export default function TimelineSection() {
     const sectionTimelineRef = useRef<HTMLElement>(null);
     const labelRef = useRef<HTMLParagraphElement>(null);
     const [activeIndex, setActiveIndex] = useState(0);
+    const activeRef = useRef(0);
 
     useGSAP(
         () => {
@@ -90,12 +91,17 @@ export default function TimelineSection() {
                     end: `+=${totalMilestones * 65}%`,
                     pin: true,
                     scrub: 1,
+                    anticipatePin: 1,
                     onUpdate: (self) => {
                         const index = Math.min(
                             Math.floor(self.progress * totalMilestones),
                             totalMilestones - 1,
                         );
-                        setActiveIndex(index);
+                        // Re-rendu seulement quand l'étape change, pas à chaque frame de scroll
+                        if (index !== activeRef.current) {
+                            activeRef.current = index;
+                            setActiveIndex(index);
+                        }
                     },
                 },
             });

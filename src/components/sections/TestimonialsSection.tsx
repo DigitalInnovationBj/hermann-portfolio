@@ -138,7 +138,7 @@ export default function TestimonialsSection() {
                     {[...testimonials, ...testimonials].map((item, index) => (
                         <div
                             key={index}
-                            className={`${item.bg} ${item.color} border-brutal rounded-5.5 p-8 ${item.shadow} flex flex-col w-[85vw] sm:w-100 shrink-0`}
+                            className={`${item.bg} ${item.color} border-brutal rounded-[22px] p-8 ${item.shadow} flex flex-col w-[85vw] sm:w-100 shrink-0`}
                         >
                             <i
                                 className={`ti ti-quote text-[40px] ${item.accent}`}
