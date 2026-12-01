@@ -10,12 +10,12 @@ export const revalidate = 300;
 export const metadata: Metadata = {
     title: "Projets",
     description:
-        "Toutes mes réalisations : plateformes, SaaS, outils et sites vitrines livrés pour des clients au Bénin et en Afrique.",
+        "Toutes mes réalisations : plateformes web, apps mobiles, SaaS et sites vitrines, pour des clients et pour mes propres produits.",
     alternates: { canonical: "/projets" },
     openGraph: {
         title: "Projets - Hermann Richy",
         description:
-            "Toutes mes réalisations : plateformes, SaaS, outils et sites vitrines livrés pour des clients au Bénin et en Afrique.",
+            "Toutes mes réalisations : plateformes web, apps mobiles, SaaS et sites vitrines, pour des clients et pour mes propres produits.",
     },
     twitter: {
         card: "summary_large_image",
