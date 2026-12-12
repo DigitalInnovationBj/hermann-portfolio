@@ -3,9 +3,10 @@ import { JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
-const blackSansa = localFont({
-    src: "./fonts/BlackSansaFree-Regular.otf",
-    variable: "--font-black-sansa",
+// Police des titres : ROBINCO, la même que dans l'app Moly.
+const robinco = localFont({
+    src: "./fonts/Robinco.otf",
+    variable: "--font-robinco",
     display: "swap",
 });
 
@@ -113,7 +114,7 @@ export default function RootLayout({
     return (
         <html
             lang="fr"
-            className={`${blackSansa.variable} ${satoshi.variable} ${jetbrainsMono.variable} ${notoSansJP.variable}`}
+            className={`${robinco.variable} ${satoshi.variable} ${jetbrainsMono.variable} ${notoSansJP.variable}`}
         >
             <body className="min-h-full">{children}</body>
         </html>

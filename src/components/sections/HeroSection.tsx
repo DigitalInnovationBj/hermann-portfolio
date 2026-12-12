@@ -15,7 +15,7 @@ const StarPath =
 
 const ROTATE_WORDS = [
     "pixel perfect",
-    "web & mobile",
+    "responsives",
     "animées avec GSAP",
     "dopées à l'IA",
     "qui se démarquent",
@@ -148,14 +148,14 @@ export default function HeroSection() {
                         data-hero-fade
                         className="text-xl sm:text-2xl leading-[1.45] text-white/92 max-w-135 mt-6 mb-0"
                     >
-                        Je construis des interfaces{" "}
+                        Développeur web et mobile, je construis des interfaces{" "}
                         <span
                             data-rotate
                             className="text-lime font-bold inline-block transition-opacity duration-220"
                         >
                             pixel perfect
                         </span>{" "}
-                        <br className="hidden sm:block" /> des apps
+                        <br className="hidden sm:block" /> avec Next.js, des apps
                         React Native / Expo, et l&apos;IA au cœur de chaque projet.
                     </p>
 

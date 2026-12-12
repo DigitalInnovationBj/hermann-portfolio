@@ -12,7 +12,7 @@
     --color-card: #edebe2;
 
     --font-sans: var(--font-satoshi), "Satoshi", sans-serif;
-    --font-display: var(--font-black-sansa), sans-serif;
+    --font-display: var(--font-robinco), sans-serif;
     --font-mono: var(--font-jetbrains-mono), monospace;
     --font-jp: var(--font-noto-jp), sans-serif;
 
@@ -390,7 +390,7 @@ body {
     text-decoration: none;
 }
 .island-logo-name {
-    font-family: var(--font-black-sansa), sans-serif;
+    font-family: var(--font-robinco), sans-serif;
     font-size: 19px;
     line-height: 1;
     text-transform: uppercase;
