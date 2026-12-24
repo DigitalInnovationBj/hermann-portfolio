@@ -31,6 +31,22 @@ const yearTag = (year: number): ProjectTag => ({
 
 export const projects: Project[] = [
     {
+        id: "tomodachi",
+        title: "Tomodachi",
+        desc: "Le réseau social des otakus, en ligne depuis le 20 décembre et pensé d'abord pour le mobile. Fil Pour toi, Sutorī, vidéos plein écran façon Reels, réactions animées, messages et appels audio et vidéo, grimoire, quiz et guerre des guilds.",
+        tags: [
+            { label: "Next.js", bg: "bg-brand", color: "text-white" },
+            { label: "Expo", bg: "bg-brand", color: "text-white" },
+            { label: "NestJS", bg: "bg-dark", color: "text-lime" },
+            { label: "LiveKit", bg: "bg-purple", color: "text-white" },
+            yearTag(2026),
+        ],
+        image: "/projects/tomodachi-v2.png",
+        url: "https://tomodachiapp.site",
+        photoBg: "bg-purple",
+        featured: true,
+    },
+    {
         id: "wink",
         title: "Wink",
         desc: "Des jeux de couple en PWA installable, 100 % hors ligne : cartes, quiz, Ludo, tour 3D et plus, à deux côte à côte ou à distance en temps réel. Une UI pensée comme une app native, animée de bout en bout.",
@@ -107,21 +123,6 @@ export const projects: Project[] = [
         image: "/projects/kraken.png",
         url: "https://kraken.hustlerlabs.tech",
         photoBg: "bg-brand",
-        featured: true,
-    },
-    {
-        id: "tomodachi",
-        title: "Tomodachi",
-        desc: "Le réseau social des otakus, sur mobile et web : guilds, watch parties synchronisées, zones anti-spoiler. Monorepo Turborepo, API NestJS, Docker et CI/CD.",
-        tags: [
-            { label: "NestJS", bg: "bg-dark", color: "text-lime" },
-            { label: "React Native", bg: "bg-brand", color: "text-white" },
-            { label: "Next.js", bg: "bg-brand", color: "text-white" },
-            { label: "Docker", bg: "bg-purple", color: "text-white" },
-            wipTag,
-        ],
-        image: "/projects/tomodachi.png",
-        photoBg: "bg-purple",
         featured: true,
     },
     {
