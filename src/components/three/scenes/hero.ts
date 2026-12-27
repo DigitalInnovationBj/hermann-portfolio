@@ -1,169 +1,140 @@
 import gsap from "gsap";
 import * as THREE from "three";
 
-import { C, damp, fit, letterGeometry, letterWidth, lerp, makeScene, mesh, plastic, range, smooth, starGeometry, type Frame, type Stage } from "../kit";
+import { box, damp, face, fit, lerp, makeScene, mesh, plastic, range, smooth, type Frame, type Stage } from "../kit";
+import { RELIEF } from "../relief";
 
-const GAP = 0.055;
 const FOV = 26;
+const TALL = 4.5;
+const FRONT = 0.62;
 
-type Letter = {
-    hinge: THREE.Group;
-    home: THREE.Vector3;
-    away: THREE.Vector3;
-    spin: THREE.Vector3;
-    drop: { y: number };
-    push: number;
-    vel: number;
-    half: number;
-};
+const loader = new THREE.TextureLoader();
+function texture(src: string, w: number) {
+    const tex = loader.load(`/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+}
+
+/** La photo détourée, mise en relief : elle a du volume quand la caméra ou le curseur bouge. */
+function portrait() {
+    const { cols, rows, ratio, data } = RELIEF;
+    const heights = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+    const geo = new THREE.PlaneGeometry(TALL * ratio, TALL, cols - 1, rows - 1);
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, (heights[i] / 255) * FRONT);
+    geo.translate(0, TALL / 2, -FRONT / 2);
+    const mat = new THREE.MeshBasicMaterial({ map: texture("/portrait.webp", 1080), alphaTest: 0.5, alphaToCoverage: true });
+    return new THREE.Mesh(geo, mat);
+}
+
+function phone(src: string) {
+    const g = new THREE.Group();
+    const shell = mesh(new THREE.ExtrudeGeometry(phoneShape(), { depth: 0.07, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 4, curveSegments: 12 }), plastic("#15151b", { roughness: 0.3 }), [0, 0, -0.035]);
+    const screen = new THREE.Mesh(face(0.97, 0.97 * (844 / 390), 0.13), new THREE.MeshBasicMaterial({ map: texture(src, 750) }));
+    screen.position.z = 0.067;
+    g.add(shell, screen);
+    return g;
+}
+function phoneShape() {
+    const w = 1.0;
+    const h = 2.13;
+    const r = 0.145;
+    const s = new THREE.Shape();
+    s.absarc(w / 2 - r, h / 2 - r, r, 0, Math.PI / 2, false);
+    s.absarc(-w / 2 + r, h / 2 - r, r, Math.PI / 2, Math.PI, false);
+    s.absarc(-w / 2 + r, -h / 2 + r, r, Math.PI, Math.PI * 1.5, false);
+    s.absarc(w / 2 - r, -h / 2 + r, r, Math.PI * 1.5, Math.PI * 2, false);
+    return s;
+}
+
+function laptop(src: string) {
+    const g = new THREE.Group();
+    const w = 2.5;
+    const h = w * (911 / 1309);
+    const lid = new THREE.Group();
+    const screen = new THREE.Mesh(face(w - 0.12, h - 0.08, 0.05), new THREE.MeshBasicMaterial({ map: texture(src, 1080) }));
+    screen.position.set(0, h / 2, 0.045);
+    lid.add(mesh(box(w, h + 0.04, 0.08, 0.038), plastic("#15151b"), [0, h / 2, 0]), screen);
+    lid.rotation.x = -0.22;
+    lid.position.z = -0.72;
+    g.add(lid, mesh(box(w, 0.1, 1.55, 0.045), plastic("#d9d9e2"), [0, -0.05, 0.05]), mesh(box(w - 0.3, 0.02, 0.75, 0.01), plastic("#23232b"), [0, 0.005, -0.2], false), mesh(box(0.8, 0.02, 0.42, 0.01), plastic("#c3c3cf"), [0, 0.005, 0.5], false));
+    g.position.y = -0.5;
+    const wrap = new THREE.Group();
+    wrap.add(g);
+    return wrap;
+}
 
 /**
- * Le nom, en blocs de plastique posés l'un sur l'autre. Les lettres tombent à l'arrivée, reculent sous le
- * curseur et sautent au clic. Au scroll elles se dispersent, puis l'étoile fonce sur l'écran et le remplit.
+ * Hermann au centre, ses vraies applications en orbite autour de lui. Au scroll, la ronde tourne,
+ * il glisse sur le côté et laisse la place au texte de présentation.
  */
 export function heroStage(intro: boolean): Stage {
-    const { scene, key } = makeScene({ shadow: 4.2, sun: [-2.6, 5.5, 6.5] });
+    const { scene } = makeScene({ shadow: 5, sun: [-3, 6, 7] });
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 80);
-    const front = plastic(C.cream);
-    const side = plastic(C.lime);
-    const world = new THREE.Group();
-    scene.add(world);
+    const rig = new THREE.Group();
+    scene.add(rig);
+    const man = portrait();
+    rig.add(man);
 
-    const rows = ["RICHY", "HERMANN"];
-    const rowWidth = (r: string) => [...r].reduce((w, ch) => w + letterWidth(ch), 0) + GAP * (r.length - 1);
-    const W = rowWidth("HERMANN");
-    const letters: Letter[] = [];
-    let y = 0;
-    rows.forEach((row, ri) => {
-        const natural = [...row].reduce((w, ch) => w + letterWidth(ch), 0);
-        const s = (W - GAP * (row.length - 1)) / natural;
-        let x = -W / 2;
-        [...row].forEach((ch, i) => {
-            const w = letterWidth(ch) * s;
-            const m = mesh(letterGeometry(ch), [front, side]);
-            m.scale.set(s, s, lerp(1, s, 0.5));
-            m.position.y = s / 2;
-            const hinge = new THREE.Group();
-            hinge.add(m);
-            const home = new THREE.Vector3(x + w / 2, y, 0);
-            hinge.position.copy(home);
-            world.add(hinge);
-            // Dispersion déterministe : chaque lettre part de son côté, certaines passent près de la caméra.
-            const k = letters.length;
-            const a = k * 2.4;
-            letters.push({
-                hinge,
-                home,
-                away: new THREE.Vector3(home.x * 2.6 + Math.cos(a) * 1.5, (ri ? 2.4 : -1.7) + Math.sin(a) * 1.6, (k % 3) * 2.2 - 0.6),
-                spin: new THREE.Vector3(Math.sin(a * 1.7) * 2.6, Math.cos(a * 1.3) * 2.8, Math.sin(a) * 1.8),
-                drop: { y: intro ? 7 + ri * 2 : 0 },
-                push: 0,
-                vel: 0,
-                half: s / 2,
-            });
-            if (intro) gsap.to(letters[k].drop, { y: 0, duration: 1.15, delay: 0.1 + ri * 0.42 + i * 0.065, ease: "bounce.out" });
-            x += w + GAP;
-        });
-        y += s + 0.03;
+    const start = { rise: intro ? 1 : 0, spread: intro ? 0 : 1, turn: intro ? -1.6 : 0 };
+    if (intro) {
+        gsap.to(start, { rise: 0, duration: 1.2, delay: 0.1, ease: "expo.out" });
+        gsap.to(start, { spread: 1, turn: 0, duration: 1.9, delay: 0.35, ease: "expo.out" });
+    }
+
+    // Angle 0 = devant lui. Aucun appareil n'est placé pile devant : il reste toujours visible.
+    const STEP = (Math.PI * 2) / 5;
+    const devices = [
+        phone("/screens/moly.webp"),
+        laptop("/projects/kamply-v2.webp"),
+        phone("/screens/wink.webp"),
+        phone("/screens/tomodachi-messages.webp"),
+        phone("/screens/tomodachi.webp"),
+    ].map((g, i) => {
+        rig.add(g);
+        return { g, a: (i + 0.5) * STEP, wide: i === 1 };
     });
-    const H = y;
 
-    // Sol invisible : il ne reçoit que les ombres, le bleu vient de la page.
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.3, color: "#050d4a" }));
-    floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
-    world.add(floor);
-
-    const starMat = new THREE.MeshPhysicalMaterial({ color: C.lime, roughness: 0.42, emissive: C.lime, emissiveIntensity: 0.12 });
-    const star = mesh(starGeometry(), starMat);
-    const starIn = { s: intro ? 0 : 1 };
-    if (intro) gsap.to(starIn, { s: 1, duration: 1.2, delay: 1.35, ease: "elastic.out(1, 0.5)" });
-    scene.add(star);
-
-    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.2);
-    const ray = new THREE.Raycaster();
-    const hit = new THREE.Vector3();
     const look = new THREE.Vector2();
     let dist = 10;
     let narrow = false;
-    let filled = false;
+    let half = 1;
 
     return {
         scene,
         camera,
         resize(aspect) {
-            narrow = aspect < 0.85;
+            narrow = aspect < 0.95;
             camera.aspect = aspect;
-            dist = fit(FOV, aspect, W * (narrow ? 1.16 : 1.34), H * (narrow ? 1.7 : 1.66));
+            dist = narrow ? fit(FOV, aspect, 3.5, 6.6) : fit(FOV, aspect, 8.4, 4.75);
             camera.updateProjectionMatrix();
-            key.shadow.needsUpdate = true;
+            half = dist * Math.tan((FOV * Math.PI) / 360);
         },
-        update({ p, t, dt, pointer, el, section }: Frame) {
-            const open = smooth(range(p, 0.04, 0.72));
-            const rush = range(p, 0.5, 0.98);
+        update({ p, t, dt, pointer, el }: Frame) {
+            const go = smooth(range(p, 0.12, 0.62));
+            look.x = damp(look.x, pointer.active ? pointer.x : Math.sin(t * 0.45) * 0.55, 3, dt);
+            look.y = damp(look.y, pointer.active ? pointer.y : Math.sin(t * 0.3) * 0.2, 3, dt);
+            camera.position.set(look.x * 0.9, look.y * 0.35, dist);
+            camera.lookAt(0, 0, 0);
 
-            look.x = damp(look.x, pointer.active ? pointer.x : Math.sin(t * 0.4) * 0.35, 3, dt);
-            look.y = damp(look.y, pointer.active ? pointer.y : 0.1, 3, dt);
-            const lift = narrow ? -0.04 : 0.02;
-            camera.position.set(look.x * 1.5 * (1 - open) + (narrow ? 1.25 : 0.35), H * 0.62 + look.y * 0.5, dist);
-            camera.lookAt(0, H * (0.5 + lift), 0);
-            camera.updateMatrixWorld();
+            // Bas de la photo toujours sous le bord de l'écran (ou sous le fondu, sur mobile).
+            const floor = narrow ? lerp(-half * 0.87, -half * 0.1, go) : -half - 0.4;
+            const size = narrow ? lerp(0.98, 0.66, go) : lerp(1, 1.06, go);
+            rig.position.set(half * camera.aspect * (narrow ? lerp(0.52, 0, go) : lerp(0.15, 0.52, go)), floor - start.rise * 5, 0);
+            rig.scale.setScalar(size);
+            man.rotation.y = look.x * 0.34 + Math.sin(go * Math.PI) * 0.45;
 
-            let near = false;
-            if (pointer.active && p < 0.05) {
-                ray.setFromCamera(new THREE.Vector2(pointer.x, pointer.y), camera);
-                near = ray.ray.intersectPlane(plane, hit) !== null;
-            }
-
-            for (const l of letters) {
-                l.hinge.visible = rush < 0.75;
-                const dx = hit.x - l.home.x;
-                const dy = hit.y - (l.home.y + l.half);
-                const target = near ? Math.exp(-(dx * dx * 5 + dy * dy * 1.6)) : 0;
-                // Ressort amorti : la lettre bascule en arrière puis revient en oscillant.
-                l.vel += ((target - l.push) * 90 - l.vel * 9) * dt;
-                l.push += l.vel * dt;
-                l.hinge.position.set(
-                    lerp(l.home.x, l.away.x, open),
-                    lerp(l.home.y, l.home.y + l.away.y, open) + l.drop.y,
-                    lerp(-l.push * 0.35, l.away.z, open),
-                );
-                l.hinge.rotation.set(-l.push * 0.32 + l.spin.x * open, l.push * dx * 0.5 + l.spin.y * open, l.spin.z * open);
-            }
-            floor.visible = open < 0.6;
-            (floor.material as THREE.ShadowMaterial).opacity = 0.3 * (1 - range(open, 0, 0.5));
-
-            // L'étoile : perchée sur le nom, puis au centre, puis plein écran.
-            const toCenter = smooth(range(p, 0.08, 0.6));
-            const grow = Math.pow(rush, 3.2);
-            const base = narrow ? 0.3 : 0.34;
-            star.position.set(lerp(W / 2 + (narrow ? -0.08 : 0.14), 0, toCenter), lerp(H + (narrow ? 0.42 : 0.2), H * 0.5, toCenter) + Math.sin(t * 1.6) * 0.03 * (1 - toCenter), lerp(0.1, 1.6, toCenter));
-            const s = starIn.s * lerp(base, 0.8, toCenter) + grow * dist * 3.4;
-            star.scale.set(s, s, Math.min(s, 0.9));
-            star.rotation.set(0, (Math.sin(t * 0.9) * 0.55 + toCenter * Math.PI * 2) * (1 - range(rush, 0, 0.35)), t * 0.12 * (1 - toCenter) + toCenter * 0.6 + rush * 0.9);
-            const flat = range(rush, 0.2, 0.7);
-            starMat.emissiveIntensity = lerp(0.12, 1, flat);
-            starMat.color.set(C.lime).multiplyScalar(1 - flat);
-            starMat.roughness = lerp(0.42, 1, flat);
-            // Sans reflet, le citron émis est exactement celui de la page.
-            starMat.specularIntensity = 1 - flat;
-
-            // Écran plein : on passe le relais au fond de la page, exactement de la même couleur.
-            const full = p > 0.975;
-            if (full !== filled) {
-                filled = full;
-                section.style.backgroundColor = full ? C.lime : "";
-                scene.visible = !full;
-            }
-            el.style.setProperty("--copy", String(1 - range(p, 0.02, 0.2)));
-        },
-        click(r) {
-            const found = r.intersectObjects(letters.map((l) => l.hinge), true)[0];
-            const l = found && letters.find((x) => x.hinge === found.object.parent);
-            if (!l || l.drop.y > 0.01) return;
-            gsap.timeline()
-                .to(l.drop, { y: 0.9, duration: 0.32, ease: "power2.out" })
-                .to(l.drop, { y: 0, duration: 0.75, ease: "bounce.out" });
+            const turn = go * STEP * 2 + Math.sin(t * 0.35) * 0.09 + look.x * 0.12 + start.turn;
+            const radius = (narrow ? 1.62 : lerp(2.6, 1.42, go)) * start.spread;
+            devices.forEach(({ g, a, wide }, i) => {
+                const u = a + turn;
+                const front = Math.cos(u);
+                g.position.set(Math.sin(u) * radius * (narrow ? 1 : 1.12), (narrow ? 1.75 : lerp(2.45, 2.3, go)) - front * (narrow ? 0.62 : 0.5) + Math.sin(t * 0.9 + i * 1.7) * 0.07, front * radius * 0.85);
+                g.rotation.set(0.06 + look.y * 0.1, Math.sin(u) * -0.5 + look.x * 0.18, Math.sin(u) * -0.1 + Math.sin(t * 0.6 + i) * 0.03);
+                g.scale.setScalar(Math.max(0.001, start.spread * (narrow ? 0.62 : lerp(0.78, 0.66, go)) * (wide ? 0.95 : 1)));
+            });
+            el.style.setProperty("--copy", String(1 - range(p, 0.04, 0.2)));
         },
     };
 }

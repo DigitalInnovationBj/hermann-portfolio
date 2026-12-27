@@ -28,9 +28,9 @@ export function createWorld(canvas: HTMLCanvasElement, data: WorldData, onReady:
 
     const build: Record<string, () => Stage> = {
         hero: () => {
-            // Si le titre texte est déjà affiché (chargement lent), les lettres prennent sa place sans retomber.
-            const name = document.querySelector(".hero-name");
-            const shown = name ? Number(getComputedStyle(name).opacity) > 0.05 : false;
+            // Si la photo simple est déjà affichée (chargement lent), la scène prend sa place sans refaire son entrée.
+            const still = document.querySelector(".hero-still");
+            const shown = still ? Number(getComputedStyle(still).opacity) > 0.05 : false;
             return heroStage(!calm && !shown && window.scrollY < window.innerHeight * 0.3);
         },
         projects: () => projectsStage(data.slabs),

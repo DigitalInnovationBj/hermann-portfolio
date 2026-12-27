@@ -2,8 +2,6 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-import { GLYPHS } from "./letters";
-
 /** Palette du site, identique aux tokens de globals.css. */
 export const C = { cream: "#f5f4ef", dark: "#0d0d0d", brand: "#1e45fb", lime: "#cdf22b", purple: "#613dc1" } as const;
 
@@ -94,44 +92,6 @@ export function face(w: number, h: number, r: number) {
     g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
     return g;
 }
-
-/** L'étoile du logo, extrudée. Rayon 1, centrée. */
-export function starGeometry(depth = 0.42) {
-    const P = (x: number, y: number): [number, number] => [(x - 50) / 50, (50 - y) / 50];
-    const s = new THREE.Shape();
-    s.moveTo(...P(50, 0));
-    s.bezierCurveTo(...P(54, 32), ...P(68, 46), ...P(100, 50));
-    s.bezierCurveTo(...P(68, 54), ...P(54, 68), ...P(50, 100));
-    s.bezierCurveTo(...P(46, 68), ...P(32, 54), ...P(0, 50));
-    s.bezierCurveTo(...P(32, 46), ...P(46, 32), ...P(50, 0));
-    const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.07, bevelOffset: -0.03, bevelSegments: 4, curveSegments: 14 });
-    g.center();
-    return g;
-}
-
-const letterCache = new Map<string, THREE.BufferGeometry>();
-/** Une lettre en ROBINCO extrudée : hauteur 1, centrée sur elle-même. */
-export function letterGeometry(ch: string, depth = 0.34) {
-    const cached = letterCache.get(ch);
-    if (cached) return cached;
-    const trace = <T extends THREE.Path>(path: T, contour: number[][]) => {
-        path.moveTo(contour[0][0], contour[0][1]);
-        for (const s of contour.slice(1)) {
-            if (s.length === 6) path.bezierCurveTo(s[0], s[1], s[2], s[3], s[4], s[5]);
-            else path.lineTo(s[0], s[1]);
-        }
-        return path;
-    };
-    const [outer, ...holes] = GLYPHS[ch].c;
-    const shape = trace(new THREE.Shape(), outer);
-    shape.holes = holes.map((h) => trace(new THREE.Path(), h));
-    const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.016, bevelOffset: -0.012, bevelSegments: 3, curveSegments: 10 });
-    g.translate(-GLYPHS[ch].w / 2, -0.5, -depth / 2);
-    letterCache.set(ch, g);
-    return g;
-}
-
-export const letterWidth = (ch: string) => GLYPHS[ch].w;
 
 /** Distance de caméra pour qu'un cadre w × h tienne entièrement à l'écran. */
 export function fit(fov: number, aspect: number, w: number, h: number) {

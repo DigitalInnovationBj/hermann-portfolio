@@ -1,6 +1,7 @@
 import * as THREE from "three";
 
-import { box, C, clamp, damp, lerp, makeScene, mesh, plastic, range, smooth, starGeometry, type Stage } from "../kit";
+import { box, C, clamp, damp, lerp, makeScene, mesh, plastic, range, smooth, type Stage } from "../kit";
+import { atom, backend, code, flag, frontend, mobile, payments } from "../props";
 
 const RISE = 0.62;
 const RUN = 1.15;
@@ -30,7 +31,7 @@ function label(text: string, ink: string) {
     return tex;
 }
 
-/** Le parcours, en escalier : les marches montent du sol et l'étoile saute de l'une à l'autre. */
+/** Le parcours, en escalier : les marches montent du sol, chacune porte l'objet de son étape. */
 export function stepsStage(years: string[]): Stage {
     const { scene, key } = makeScene({ shadow: 5, sun: [-1.5, 7, 5] });
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -40, 80);
@@ -43,20 +44,28 @@ export function stepsStage(years: string[]): Stage {
         const g = new THREE.Group();
         const body = mesh(box(DEPTH, h, RUN, 0.05), plastic(C.brand), [0, -h / 2, 0]);
         const plate = new THREE.Mesh(new THREE.PlaneGeometry(RISE * 0.72 * 4, RISE * 0.72), new THREE.MeshBasicMaterial({ map: label(year, C.cream), transparent: true }));
-        plate.position.set(0, -RISE * 0.5, RUN / 2 + 0.004);
+        plate.position.set(-0.55, -RISE * 0.5, RUN / 2 + 0.004);
         g.add(body, plate);
         g.position.set(0, i * RISE, -i * RUN);
         world.add(g);
         return { g, up: 0, on: 0 };
     });
 
-    const star = mesh(starGeometry(0.5), plastic(C.lime, { emissive: C.lime, emissiveIntensity: 0.15 }));
-    star.scale.setScalar(0.56);
-    star.rotation.order = "YXZ";
-    star.rotation.x = -0.42;
-    const pivot = new THREE.Group();
-    pivot.add(star);
-    world.add(pivot);
+    // Un objet par étape, dans l'ordre de data/journey.ts ; `y` pose sa base sur la marche.
+    const props = [
+        { make: code, s: 0.34, y: 0.36 },
+        { make: backend, s: 0.32, y: 0.43 },
+        { make: payments, s: 0.34, y: 0.5 },
+        { make: atom, s: 0.4, y: 0.54 },
+        { make: frontend, s: 0.36, y: 0.46 },
+        { make: mobile, s: 0.32, y: 0.58 },
+        { make: flag, s: 0.4, y: 0.6 },
+    ].slice(0, n).map(({ make, s, y }, i) => {
+        const p = make();
+        steps[i].g.add(p.group);
+        p.group.rotation.order = "YXZ";
+        return { ...p, s, y, k: 0 };
+    });
 
     const eye = new THREE.Vector3(6, 6.2, 7.6);
     const goal = new THREE.Vector3();
@@ -80,7 +89,6 @@ export function stepsStage(years: string[]): Stage {
             const i = Math.min(Math.floor(f), n - 2);
             const local = range(f - i, 0.3, 0.8);
             const e = smooth(local);
-            const hop = Math.sin(local * Math.PI);
 
             steps.forEach((s, k) => {
                 s.up = damp(s.up, k <= f + 1.15 ? 1 : 0, 5, dt);
@@ -91,13 +99,21 @@ export function stepsStage(years: string[]): Stage {
                 s.g.position.y -= s.on * 0.05;
             });
 
-            // Écrasement à l'appel et à la réception, étirement en l'air.
-            const squash = local > 0 && local < 1 ? 1 + hop * 0.14 - Math.pow(Math.abs(Math.cos(local * Math.PI)), 12) * 0.22 : 1;
-            pivot.position.set(0, (i + e) * RISE + 0.5 + hop * 0.95 + (local === 0 || local === 1 ? Math.abs(Math.sin(t * 2)) * 0.05 : 0), -(i + e) * RUN);
-            pivot.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
-            star.rotation.y = 0.7 + (i + e) * Math.PI + Math.sin(t * 0.8) * 0.18;
+            // L'étape active grossit et bondit ; les autres attendent leur tour, posées sur leur marche.
+            props.forEach((o, k) => {
+                const near = clamp(1 - Math.abs(i + e - k) * 1.25);
+                o.k = damp(o.k, k <= f + 1.15 ? 1 : 0, 6, dt);
+                const jump = Math.sin(near * Math.PI) * 0.32 + (near === 1 ? Math.abs(Math.sin(t * 1.8)) * 0.05 : 0);
+                const size = o.s * o.k * lerp(0.72, 1.3, near);
+                o.group.visible = size > 0.01;
+                o.group.scale.setScalar(Math.max(size, 0.001));
+                o.group.position.x = 0.5;
+                o.group.position.y = o.y * lerp(0.72, 1.3, near) + jump;
+                o.group.rotation.set(-0.12, 0.62 + Math.sin(t * 0.8 + k) * 0.16 + (1 - near) * 0.3, 0);
+                if (Math.abs(i + e - k) < 2) o.tick?.(t);
+            });
 
-            goal.set(0, (i + e) * RISE + 0.1, -(i + e) * RUN);
+            goal.set(0, (i + e) * RISE + 0.3, -(i + e) * RUN);
             const sway = pointer.active ? pointer.x * 0.5 : 0;
             camera.position.set(goal.x + eye.x + sway, goal.y + eye.y, goal.z + eye.z);
             camera.lookAt(goal);
