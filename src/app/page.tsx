@@ -1,17 +1,16 @@
 import Nav from "@/components/Nav";
+import About from "@/components/home/About";
+import Contact from "@/components/home/Contact";
+import Hero from "@/components/home/Hero";
+import Journey from "@/components/home/Journey";
+import Projects from "@/components/home/Projects";
+import Services from "@/components/home/Services";
+import Trust from "@/components/home/Trust";
+import { toneOf } from "@/components/home/worlds";
 import Motion from "@/components/motion/Motion";
-import HeroSection from "@/components/sections/HeroSection";
-import StorySection from "@/components/sections/StorySection";
-import AboutSection from "@/components/sections/AboutSection";
-import TimelineSection from "@/components/sections/TimelineSection";
-import ProjectsSection from "@/components/sections/ProjectsSection";
-import StackSection from "@/components/sections/StackSection";
-import ServicesSection from "@/components/sections/ServicesSection";
-import NumbersSection from "@/components/sections/NumbersSection";
-import TestimonialsSection from "@/components/sections/TestimonialsSection";
-import ProcessSection from "@/components/sections/ProcessSection";
-import ContactSection from "@/components/sections/ContactSection";
 import FooterSection from "@/components/sections/FooterSection";
+import WorldCanvas from "@/components/three/WorldCanvas";
+import { journey } from "@/data/journey";
 import type { Metadata } from "next";
 
 import { SITE_URL } from "@/config/site";
@@ -44,24 +43,23 @@ const jsonLd = {
 };
 
 export default async function Portfolio() {
-    const projects = await getProjects();
+    const all = await getProjects();
+    const featured = all.filter((p) => p.featured);
+    const projects = featured.length ? featured : all;
     return (
         <>
             <Nav />
+            <WorldCanvas slabs={projects.map((p) => ({ image: p.image, url: p.url, edge: toneOf(p).edge }))} years={journey.map((m) => m.year)} />
             <Motion>
-                <main className="bg-cream text-dark font-sans antialiased w-full relative">
-                    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-                    <HeroSection />
-                    <StorySection />
-                    <AboutSection />
-                    <TimelineSection />
-                    <ProjectsSection projects={projects} />
-                    <StackSection />
-                    <ServicesSection />
-                    <NumbersSection />
-                    <TestimonialsSection />
-                    <ProcessSection />
-                    <ContactSection />
+                <main className="font-sans antialiased w-full">
+                    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\u003c") }} />
+                    <Hero />
+                    <About />
+                    <Projects projects={projects} />
+                    <Journey />
+                    <Services />
+                    <Trust />
+                    <Contact />
                     <FooterSection />
                 </main>
             </Motion>

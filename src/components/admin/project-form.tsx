@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { saveProjectAction } from "@/app/admin/actions";
-import { ProjectCard } from "@/components/sections/ProjectsSection";
+import { ProjectCard } from "@/components/sections/ProjectCard";
 import { ImageField } from "@/components/admin/image-field";
 import { Checkbox, SelectField, SubmitButton, TextareaField, TextField } from "@/components/form/fields";
 import { TONES, toProject, type StoredTag, type Tone } from "@/lib/content/project-shared";
