@@ -20,7 +20,7 @@ export default function Hero() {
                 <h1 className="hero-name">
                     <span>Hermann</span> <span>Richy</span>
                 </h1>
-                <Image src="/portrait.webp" alt="" width={1000} height={1441} priority sizes="(max-aspect-ratio: 95/100) 80vw, 45vw" className="hero-still" />
+                <Image src="/hermann-richy.webp" alt="" width={1000} height={1764} priority sizes="(max-aspect-ratio: 95/100) 80vw, 45vw" className="hero-still" />
             </div>
             <div data-stage-view className="stage hero">
                 <div className="veil hero-veil" aria-hidden="true" />

@@ -50,8 +50,8 @@ export function createWorld(canvas: HTMLCanvasElement, data: WorldData, onReady:
     let W = 0;
     let H = 0;
     // Résolution : plafonnée d'emblée, puis abaissée si l'appareil ne suit pas.
-    const tiers = [1.75, 1.35, 1, 0.75];
-    let tier = window.innerWidth < 768 ? 1 : 0;
+    const tiers = [2, 1.5, 1];
+    let tier = 0;
     const resize = () => {
         W = canvas.clientWidth;
         H = canvas.clientHeight;

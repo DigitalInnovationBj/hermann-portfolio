@@ -2,11 +2,11 @@ import gsap from "gsap";
 import * as THREE from "three";
 
 import { box, damp, face, fit, lerp, makeScene, mesh, plastic, range, smooth, type Frame, type Stage } from "../kit";
-import { RELIEF } from "../relief";
 
 const FOV = 26;
 const TALL = 4.5;
-const FRONT = 0.62;
+/** Largeur / hauteur de public/hermann-richy.webp. */
+const PHOTO_RATIO = 1000 / 1764;
 
 const loader = new THREE.TextureLoader();
 function texture(src: string, w: number) {
@@ -16,16 +16,11 @@ function texture(src: string, w: number) {
     return tex;
 }
 
-/** La photo détourée, mise en relief : elle a du volume quand la caméra ou le curseur bouge. */
+/** La photo détourée, telle quelle : une image plate, toujours face à la caméra. Jamais de relief ni de rotation sur un visage. */
 function portrait() {
-    const { cols, rows, ratio, data } = RELIEF;
-    const heights = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
-    const geo = new THREE.PlaneGeometry(TALL * ratio, TALL, cols - 1, rows - 1);
-    const p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setZ(i, (heights[i] / 255) * FRONT);
-    geo.translate(0, TALL / 2, -FRONT / 2);
-    const mat = new THREE.MeshBasicMaterial({ map: texture("/portrait.webp", 1080), alphaTest: 0.5, alphaToCoverage: true });
-    return new THREE.Mesh(geo, mat);
+    const geo = new THREE.PlaneGeometry(TALL * PHOTO_RATIO, TALL);
+    geo.translate(0, TALL / 2, 0);
+    return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texture("/hermann-richy.webp", 1080), transparent: true, alphaTest: 0.02 }));
 }
 
 function phone(src: string) {
@@ -123,7 +118,7 @@ export function heroStage(intro: boolean): Stage {
             const size = narrow ? lerp(0.98, 0.66, go) : lerp(1, 1.06, go);
             rig.position.set(half * camera.aspect * (narrow ? lerp(0.52, 0, go) : lerp(0.15, 0.52, go)), floor - start.rise * 5, 0);
             rig.scale.setScalar(size);
-            man.rotation.y = look.x * 0.34 + Math.sin(go * Math.PI) * 0.45;
+            man.quaternion.copy(camera.quaternion);
 
             const turn = go * STEP * 2 + Math.sin(t * 0.35) * 0.09 + look.x * 0.12 + start.turn;
             const radius = (narrow ? 1.62 : lerp(2.6, 1.42, go)) * start.spread;
