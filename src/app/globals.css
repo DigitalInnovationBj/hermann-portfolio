@@ -583,7 +583,7 @@ body {
 }
 .hero-about p {
     margin: 22px 0 0;
-    max-width: 35rem;
+    max-width: min(35rem, 36vw);
     font-size: clamp(1rem, 1.25vw, 1.16rem);
     line-height: 1.55;
     font-weight: 500;
@@ -943,6 +943,7 @@ body {
         padding-top: 44svh;
     }
     .hero-about p {
+        max-width: 35rem;
         margin-top: 14px;
         line-height: 1.45;
     }
