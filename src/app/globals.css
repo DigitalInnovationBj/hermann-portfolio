@@ -547,6 +547,10 @@ body {
     padding: 0 clamp(20px, 4vw, 56px) clamp(26px, 5svh, 52px);
     opacity: var(--copy, 1);
 }
+/* Le texte s'arrête avant le premier téléphone. */
+.hero-copy p {
+    max-width: min(23.5rem, 24vw);
+}
 .hero-about {
     position: absolute;
     left: clamp(20px, 4vw, 56px);
@@ -928,6 +932,9 @@ body {
     .hero-copy {
         flex-direction: column;
         align-items: flex-start;
+    }
+    .hero-copy p {
+        max-width: 23.5rem;
     }
     .hero-about {
         width: auto;

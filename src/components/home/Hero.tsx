@@ -25,7 +25,7 @@ export default function Hero() {
             <div data-stage-view className="stage hero">
                 <div className="veil hero-veil" aria-hidden="true" />
                 <div className="hero-copy" inert={about}>
-                    <p className="m-0 max-w-94 text-[clamp(1.0625rem,1.3vw,1.25rem)] leading-normal font-medium">
+                    <p className="m-0 text-[clamp(1.0625rem,1.3vw,1.25rem)] leading-normal font-medium">
                         Développeur web et mobile à Cotonou. Interfaces Next.js, apps React Native / Expo, et le back-end qui va avec.
                     </p>
                     <div className="flex flex-wrap gap-3">
